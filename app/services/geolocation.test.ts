@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { calculateDistance, calculateTotalRouteDistance } from "./geolocation";
+import {
+  calculateBearing,
+  calculateDistance,
+  calculateTotalRouteDistance,
+  bearingToCompassDirection,
+} from "./geolocation";
 
 describe("calculateDistance", () => {
   const paris = { latitude: 48.8566, longitude: 2.3522 };
@@ -47,5 +52,42 @@ describe("calculateTotalRouteDistance", () => {
 
     // Expected output: Total route distance: 133.72 km
     expect(totalDistance).toBeCloseTo(130.19, 0.5);
+  });
+});
+
+describe("calculateBearing", () => {
+  it("should return 0 when travelling due north", () => {
+    const start = { latitude: 0, longitude: 0 };
+    const end = { latitude: 1, longitude: 0 };
+
+    expect(calculateBearing(start, end)).toBeCloseTo(0, 5);
+  });
+
+  it("should return 90 when travelling due east", () => {
+    const start = { latitude: 0, longitude: 0 };
+    const end = { latitude: 0, longitude: 1 };
+
+    expect(calculateBearing(start, end)).toBeCloseTo(90, 5);
+  });
+
+  it("should handle western bearings correctly", () => {
+    const start = { latitude: 51.5, longitude: 0 };
+    const end = { latitude: 51.5, longitude: -1 };
+
+    expect(calculateBearing(start, end)).toBeCloseTo(270.39, 2);
+  });
+});
+
+describe("bearingToCompassDirection", () => {
+  it("should return shorthand direction for each quadrant", () => {
+    expect(bearingToCompassDirection(0)).toBe("N");
+    expect(bearingToCompassDirection(44)).toBe("N-E");
+    expect(bearingToCompassDirection(135)).toBe("S-E");
+    expect(bearingToCompassDirection(225)).toBe("S-W");
+    expect(bearingToCompassDirection(315)).toBe("N-W");
+  });
+
+  it("should normalise negative bearings", () => {
+    expect(bearingToCompassDirection(-90)).toBe("W");
   });
 });
