@@ -68,3 +68,66 @@ export function calculateTotalRouteDistance(route: Coordinates[]): number {
 
   return totalDistance;
 }
+
+/**
+ * Calculates the bearing between two geographic coordinates.
+ *
+ * @param point1 - The first coordinate point { latitude, longitude }.
+ * @param point2 - The second coordinate point { latitude, longitude }.
+ * @returns The bearing in degrees.
+ */
+export function calculateBearing(
+  point1: Coordinates,
+  point2: Coordinates
+): number {
+  const lat1Rad = toRadians(point1.latitude);
+  const lon1Rad = toRadians(point1.longitude);
+  const lat2Rad = toRadians(point2.latitude);
+  const lon2Rad = toRadians(point2.longitude);
+
+  // If points are identical, bearing is undefined
+  if (
+    point1.latitude === point2.latitude &&
+    point1.longitude === point2.longitude
+  ) {
+    return NaN;
+  }
+
+  const y = Math.sin(lon2Rad - lon1Rad) * Math.cos(lat2Rad);
+  const x =
+    Math.cos(lat1Rad) * Math.sin(lat2Rad) -
+    Math.sin(lat1Rad) * Math.cos(lat2Rad) * Math.cos(lon2Rad - lon1Rad);
+  const theta = Math.atan2(y, x);
+  const bearing = ((theta * 180) / Math.PI + 360) % 360; // in degrees
+  return bearing;
+}
+
+/**
+ * Converts a bearing to a shorthand direction.
+ *
+ * @param bearing - The bearing in degrees.
+ * @returns The shorthand direction string.
+ */
+export function bearingToDirection(bearing: number): string {
+  // Normalize and validate input
+  let b = Number(bearing);
+  if (!isFinite(b)) return "N";
+  b = ((b % 360) + 360) % 360;
+  if (b >= 337.5 || b < 22.5) {
+    return "N";
+  } else if (b >= 22.5 && b < 67.5) {
+    return "N-E";
+  } else if (b >= 67.5 && b < 112.5) {
+    return "E";
+  } else if (b >= 112.5 && b < 157.5) {
+    return "S-E";
+  } else if (b >= 157.5 && b < 202.5) {
+    return "S";
+  } else if (b >= 202.5 && b < 247.5) {
+    return "S-W";
+  } else if (b >= 247.5 && b < 292.5) {
+    return "W";
+  } else {
+    return "N-W";
+  }
+}
